@@ -1,54 +1,76 @@
-# JANUS: Human-Guided Parametric-vs‑Retrieval Gating
+# Human-Guided Parametric-vs-Retrieval Gating
 
-JANUS is a proof‑of‑concept system for controlling how a language model answers user queries.  It tries to decide, per query, whether it should:
+Human-Guided Parametric-vs-Retrieval Gating is a proof-of-concept system for controlling how a language model answers user queries. It decides, per query, whether to:
 
-- **answer from the model’s parametric memory** (fast but potentially stale),
-- **retrieve and cite supporting documents**,
-- **run computations**,
-- **clarify the question**, or
-- **escalate / abstain** when it cannot safely answer.
+* **Answer from the model’s parametric memory** (fast but potentially stale)
+* **Retrieve and cite supporting documents**
+* **Run computations**
+* **Clarify the question**
+* **Escalate / abstain** when it cannot safely answer
 
-The goal is to maximise truthfulness and citation quality while keeping latency and token costs within budget.  JANUS is designed to be multilingual (English, Hindi, Urdu and Spanish) and to train the decision policy from human‑labelled data.
+The objective is to maximize truthfulness and citation quality while keeping latency and token costs within budget. This system is designed to be multilingual (English, Hindi, Urdu, and Spanish) and to train its decision policy from human-labelled data.
 
-This repository contains a runnable prototype with a modular architecture.  Each component lives in its own directory:
+## Repository Layout
 
-* `app/` – user‑facing applications (Streamlit data labelling app and an evaluation dashboard).
-* `data/` – datasets and data cards.
-* `features/` – feature extraction modules used by the gating policy.
-* `policy/` – data loading and training code for the gating controller.
-* `orchestrator/` – code that ties the policy, retrieval and tools together to answer queries.
-* `truth/` – adapters for truthfulness and citation checking metrics.
-* `evals/` – evaluation scripts to measure stale hallucination rate, citation precision, freshness SLA compliance and more.
-* `ci/` – continuous integration configuration (gates and workflow).
-* `scripts/` – helper scripts for data collection, training and evaluation.
-* `tests/` – unit tests.
+```
+app/            # Streamlit data labelling app and evaluation dashboard
+data/           # Datasets and data cards
+features/       # Feature extraction modules used by the gating policy
+policy/         # Data loading and training code for the gating controller
+orchestrator/   # Code that ties the policy, retrieval, and tools together
+truth/          # Adapters for truthfulness and citation checking metrics
+evals/          # Evaluation scripts (hallucination rate, citation precision, freshness SLA)
+ci/             # Continuous integration configuration and quality gates
+scripts/        # Helper scripts for data collection, training, and evaluation
+tests/          # Unit tests
+```
 
 ## Quickstart
 
-1. **Install dependencies**.  JANUS is built with Python 3.  You need a few packages such as `numpy`, `pandas`, and `fastapi`.  To train or run the model you will also need `torch` and `transformers`.  Because this repository contains minimal stubs, you may install additional packages as needed:
+1. **Install dependencies**
+   Built with Python 3. Requires `numpy`, `pandas`, `fastapi`, and optionally `torch` + `transformers` for model training and inference. Install with:
 
    ```bash
    pip install -r requirements.txt
    ```
 
-2. **Launch the data studio**.  The `app/data_studio.py` script exposes a Streamlit app for collecting labels.  Run:
+2. **Launch the data studio**
+   Start the Streamlit app for collecting labels:
 
    ```bash
    streamlit run app/data_studio.py
    ```
 
-3. **Train the gating policy**.  After collecting some labelled queries, create a dataset using `policy/dataset.py` and train a policy:
+3. **Train the gating policy**
+   After collecting labelled queries, create a dataset and train the policy:
 
    ```bash
    python scripts/train_policy.py --data=data/curated/labels.jsonl --out=policy/model
    ```
 
-4. **Run the orchestrator API**.  The orchestrator is a FastAPI service that exposes a `/answer` endpoint.  Start it with:
+4. **Run the orchestrator API**
+   Launch the FastAPI service to answer queries:
 
    ```bash
    uvicorn orchestrator.pipeline:app --reload
    ```
 
-5. **Evaluate**.  Use the evaluation scripts in `evals/` to measure performance of the gating policy against baseline strategies and generate reports.
+   Access the `/answer` endpoint to submit queries.
 
-This project is under development and not production ready.  It provides a framework to explore research ideas around freshness‑aware retrieval gating.  Many components contain placeholders that need to be fleshed out for a full deployment.
+5. **Evaluate performance**
+   Use scripts in `evals/` to benchmark against baseline strategies. Reports include metrics such as:
+
+   * Stale hallucination rate
+   * Citation precision
+   * Freshness SLA compliance
+
+## Development Notes
+
+* **Multilingual**: Designed for English, Hindi, Urdu, and Spanish.
+* **Extensible**: Policies and feature extractors are modular for experimentation.
+* **Evaluation-first**: Emphasizes metrics that directly measure truthfulness, freshness, and cost trade-offs.
+* **CI Integration**: Quality gates and workflows included under `ci/`.
+
+## Status
+
+This project is under active development and **not production-ready**. Many components contain placeholders that should be replaced with stronger retrieval modules, advanced verification tools, and more robust training strategies. It serves as a framework to explore research ideas around **freshness-aware retrieval gating**.
